@@ -1,6 +1,6 @@
 # Nex Windows application
 
-Declared version: **0.40.2+35**. [Product guide](../../README.md) ·
+Declared version: **0.40.3+36**. [Product guide](../../README.md) ·
 [Current progress](../../docs/agent-reports/SUMMARY.md) ·
 [Shortcuts](../../docs/shortcuts.md) · [Release process](../../docs/RELEASING.md).
 

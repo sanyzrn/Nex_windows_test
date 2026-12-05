@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.40.3 — 2026-12-05
+
+- Fix compact-window restoration from the system tray so the normal hidden window is positioned before it becomes visible. Cover menu, tray click and second-instance activation in the native smoke test.
+
 ## 0.40.2 — 2026-11-11
 
 - Fix Persian and English checklist direction, checkbox placement, localized overflow counts and timestamp alignment.
