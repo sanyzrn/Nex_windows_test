@@ -159,12 +159,12 @@ function Wait-LifeWindow([bool]$Visible) {
     } while ([DateTime]::UtcNow -lt $deadline)
     throw "Lifecycle visibility did not become $Visible."
 }
-function Assert-Corner([IntPtr]$Hwnd) {
+function Assert-Corner([IntPtr]$Hwnd, [string]$Route) {
     $frame = New-Object NexWindowProbe+Rect
     [void][NexWindowProbe]::GetWindowRect($Hwnd, [ref]$frame)
     $expected = [NexWindowProbe]::Corner($Hwnd)
     foreach ($side in @('left','top','right','bottom')) {
-        if ([Math]::Abs($frame.$side - $expected.$side) -gt 1) { throw "Tray restore missed compact corner ($side): $($frame.$side) / $($expected.$side)" }
+        if ([Math]::Abs($frame.$side - $expected.$side) -gt 1) { throw "Tray restore ($Route) missed compact corner ($side): $($frame.$side) / $($expected.$side)" }
     }
 }
 try {
@@ -181,6 +181,11 @@ try {
         if ($before.$side -ne $after.$side) { throw 'Merely focusing moved the visible window.' }
     }
     foreach ($route in @('menu','click','activation')) {
+        # Reset the frame each time; otherwise the previous route already
+        # leaves it in the expected corner and masks a broken restore.
+        if (-not [NexWindowProbe]::MoveWindow($hwnd, 40, 40, 600, 600, $true)) {
+            throw "Could not position the off-corner fixture for $route."
+        }
         [void][NexWindowProbe]::PostMessage($hwnd, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)
         [void](Wait-LifeWindow $false)
         if ($route -eq 'menu') {
@@ -192,7 +197,7 @@ try {
             [void][NexWindowProbe]::PostMessage($hwnd, 0x8005, [IntPtr]::Zero, [IntPtr]::Zero)
         }
         $hwnd = Wait-LifeWindow $true
-        Assert-Corner $hwnd
+        Assert-Corner $hwnd $route
     }
     [void][NexWindowProbe]::PostMessage($hwnd, 0x0111, [IntPtr]40005, [IntPtr]::Zero)
     if (-not $life.WaitForExit(10000)) { throw 'Tray Quit did not drain and exit.' }

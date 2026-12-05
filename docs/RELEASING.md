@@ -1,6 +1,6 @@
 # Windows CI and releases
 
-Current application: **0.40.2+35**, release tag **v0.40.2** (after green CI). `main` contains
+Current application: **0.40.3+36**, release tag **v0.40.3** (after green CI). `main` contains
 one current source tree at the repository root. Build caches and installer
 EXEs are excluded from Git; installers belong in Releases.
 

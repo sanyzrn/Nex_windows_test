@@ -622,7 +622,12 @@ void NativeBridge::FocusWindow() {
     GetCursorPos(&cursor);
     const RECT frame = CompactWindowFrame(
         MonitorFromPoint(cursor, MONITOR_DEFAULTTOPRIMARY));
-    ShowWindow(window_, SW_RESTORE);
+    // A hidden normal window can be moved before it becomes visible.
+    // Showing it first exposes the old frame to observers and may flash it.
+    // Restore only when Windows must first leave a minimized/maximized state.
+    if (IsIconic(window_) || IsZoomed(window_)) {
+      ShowWindow(window_, SW_RESTORE);
+    }
     SetWindowPos(window_, nullptr, frame.left, frame.top,
                  frame.right - frame.left, frame.bottom - frame.top,
                  SWP_NOZORDER | SWP_NOACTIVATE);
